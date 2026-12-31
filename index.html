@@ -62,10 +62,10 @@ img.logo{width:44px;height:44px;vertical-align:middle;margin-right:8px}
 <div class="row" style="justify-content:flex-end"><select id="yr" aria-label="Financial year"></select><select id="dp" aria-label="Department"></select></div>
 <section id="bar"><div class="row" style="justify-content:space-between"><b id="msg" role="status"></b><span class="row"><button class="p" id="opt">Optimize</button><button id="apply">Apply</button><button id="reset">Reset</button><button id="cut">20% budget cut</button><button id="inc">10% increase</button></span></div><div id="strip"></div></section>
 <h2 style="margin:0">Proposed plan, full year FY 2026-27 <small>(updates as you move sliders)</small></h2><div id="live" aria-live="polite"></div><h2 id="kh" style="margin:0"></h2><div id="kpi"></div>
-<section><h2>Department showcase</h2><div id="depts"></div></section><div class="g"><section><h2>Budget orbit</h2><div id="orbit"></div><small>Outer ring: departments. Inner ring: initiatives. Hover for amounts.</small></section><section><h2>Impact constellation</h2><div id="stars"></div><small>Select a node to jump to its slider.</small></section></div><section><h2>Money flow</h2><div id="flow"></div></section><div class="g" id="charts"><section><h2>Allocated vs spent by department</h2><div id="c1"></div></section><section><h2>Category split</h2><div id="c2"></div></section><section><h2>Students reached vs spend</h2><div id="c3"></div></section><section><h2>Spending and forecast</h2><div id="c4"></div></section></div><div id="dash"><section id="plan"><h2>Reallocate (current year, all departments)</h2><div id="sl"></div></section><div id="right"><section><h2>Baseline vs proposed</h2><div style="overflow-x:auto" id="cmp"></div><p id="why"></p></section>
+<section><h2>Department showcase</h2><div id="depts"></div></section><div class="g"><section><h2>Budget orbit</h2><div id="orbit"></div><small>Outer ring: departments. Inner ring: initiatives. Hover for amounts.</small></section><section hidden><h2>Impact constellation</h2><div id="stars"></div><small>Select a node to jump to its slider.</small></section></div><section hidden><h2>Money flow</h2><div id="flow"></div></section><div class="g" id="charts"><section><h2>Allocated vs spent by department</h2><div id="c1"></div></section><section><h2>Category split</h2><div id="c2"></div></section><section><h2>Students reached vs spend</h2><div id="c3"></div></section><section><h2>Spending and forecast</h2><div id="c4"></div></section></div><div id="dash"><section id="plan"><h2>Reallocate (current year, all departments)</h2><div id="sl"></div></section><div id="right"><section><h2>Baseline vs proposed</h2><div style="overflow-x:auto" id="cmp"></div><p id="why"></p></section>
 </div></div>
 <section><h2>Smart insights</h2><div class="g" id="ins"></div></section><section id="risks"><h2>Spending risks</h2><div id="risk"></div></section>
-<small>Team TrustMeBro.ai, PS035. All records are fictional, generated from a fixed seed. Reach is a model estimate of distinct synthetic students, not a measured outcome.</small>
+<small>Built with HTML, CSS, JavaScript, TypeScript, Python and SQLite. </small><small>Team TrustMeBro.ai, PS035. All records are fictional, generated from a fixed seed. Reach is a model estimate of distinct synthetic students, not a measured outcome.</small>
 </main><div id="toast" role="status"></div></div><script>
 const D=[['CSE',12],['ECE',10],['Mechanical',8],['Civil',6],['Electrical',7],['Data Science',7]];
 const N=['Labs','Workshops','Clubs','Library','Infrastructure'],S=[.4,.16,.14,.2,.1],E=[.45,.5,.35,.55,.2],K=[14e5,6e5,5e5,12e5,8e5];
@@ -120,14 +120,14 @@ reset.onclick=()=>{cap=CAP;plan=[...BASE];ok=[...BASE];note='';draw()};
 cut.onclick=()=>{cap=CAP*.8;note='Cap cut to ₹40,00,000. Press Optimize to fit the plan.';draw()};
 inc.onclick=()=>{cap=CAP*1.1;note='Cap raised to ₹55,00,000.';draw()};
 
-const T=['#ece6ff','#e0efff','#dbf6f7','#dcf6ea','#ffe8e2','#fdeefa'],DC=['#8b6cff','#5b8def','#38bdf8','#2dd4bf','#ff8f7a','#c084fc'];
+const T=['#fff','#fff','#fff','#fff','#fff','#fff'],DC=['#8b6cff','#5b8def','#38bdf8','#2dd4bf','#ff8f7a','#c084fc'];
 const spark=a=>{const m=Math.max(...a)||1;return`<svg viewBox="0 0 100 30" aria-hidden="true"><polyline fill="none" stroke="#6d4aff" stroke-width="2" points="${a.map((v,j)=>j*100/(a.length-1)+','+(28-26*v/m))}"/></svg>`};
 const arc=(r,w,vals,cols,names)=>{let o=0;const t=sum(vals);return vals.map((v,j)=>{const q=100*div(v,t),c=`<circle cx="200" cy="140" r="${r}" fill="none" stroke="${cols[j]}" stroke-width="${w}" pathLength="100" stroke-dasharray="${q} ${100-q}" stroke-dashoffset="${-o}" transform="rotate(-90 200 140)"><title>${names[j]}: ${money(v)}</title></circle>`;o+=q;return c}).join('')};
 function extra(){const y=+yr.value,cur=y==2,ds=depts(),amt=(d,i)=>cur?plan[i]*D[d][1]/50:data[y][d][i].alloc;
 const used=d=>sum(data[y][d].map(c=>c.spent)),al=d=>sum(N.map((_,i)=>amt(d,i))),ok_=(d,i)=>cur?ok[i]*D[d][1]/50:data[y][d][i].alloc;
 const tot=sum(ds.map(d=>sum(N.map((_,i)=>ok_(d,i))))),M=data[y][0][0].month.length;
 const sp=Array.from({length:M},(_,m)=>sum(ds.map(d=>sum(data[y][d].map(c=>sum(c.month.slice(0,m+1))))))),rc=sp.map((_,m)=>reach((d,i)=>sum(data[y][d][i].month.slice(0,m+1)),ds));
-kpi.innerHTML=[['💰 Total budget',money(tot),sp.map(()=>tot)],['💳 Utilized funds',money(sp[M-1]),sp],['🏦 Remaining balance',money(tot-sp[M-1]),sp.map(v=>tot-v)],['🎓 Students reached',rc[M-1].toLocaleString('en-IN'),rc],['🎯 Cost per student',money(div(sp[M-1],rc[M-1])),sp.map((v,m)=>div(v,rc[m]))],['📈 Utilization',(100*div(sp[M-1],tot)).toFixed(1)+'%',sp.map(v=>div(v,tot))]].map((k,j)=>`<div class="k" style="--t:${T[j]}"><small>${k[0]}</small><b>${k[1]}</b>${spark(k[2])}</div>`).join('');
+kpi.innerHTML=[['Total budget',money(tot),sp.map(()=>tot)],['Utilized funds',money(sp[M-1]),sp],['Remaining balance',money(tot-sp[M-1]),sp.map(v=>tot-v)],['Students reached',rc[M-1].toLocaleString('en-IN'),rc],['Cost per student',money(div(sp[M-1],rc[M-1])),sp.map((v,m)=>div(v,rc[m]))],['Utilization',(100*div(sp[M-1],tot)).toFixed(1)+'%',sp.map(v=>div(v,tot))]].map((k,j)=>`<div class="k" style="--t:${T[j]}"><small>${k[0]}</small><b>${k[1]}</b>${spark(k[2])}</div>`).join('');
 document.getElementById("depts").innerHTML=D.map((x,d)=>`<button class="card" style="--t:${T[d]};background:${T[d]}" onclick="dp.value=dp.value==${d}?-1:${d};draw()" aria-pressed="${dp.value==d}"><b>${x[0]}</b>Allocated ${L(al(d))}<br>Spent ${L(used(d))}<br>Remaining ${L(al(d)-used(d))}</button>`).join('');
 const iv=N.map((_,i)=>sum(ds.map(d=>amt(d,i))));
 orbit.innerHTML=svg(280,arc(112,30,D.map((_,d)=>ds.includes(d)?al(d):0),DC,D.map(x=>x[0]))+arc(74,30,iv,C,N)+tx(200,138,L(sum(iv)))+tx(200,154,cur?'proposed':'allocated'));
@@ -197,5 +197,51 @@ const tp=$('tip'),show=e=>{const t=e.target.closest&&e.target.closest('[data-tip
 for(const ev of ['pointermove','pointerdown','focusin'])addEventListener(ev,show);addEventListener('scroll',()=>tp.hidden=true);
 addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){off.has(k.dataset.k)?off.delete(k.dataset.k):off.add(k.dataset.k);charts()}});
 const prev=draw;draw=()=>{prev();charts()};yr.onchange=dp.onchange=draw;draw()}
+</script>
+<script>
+{const $=id=>document.getElementById(id),STEP_=1e5;
+$('kh').insertAdjacentHTML('beforebegin',`<div class="g" id="tools"><section><h2>Budget advisor <small>(rule-based, all departments)</small></h2><div class="row" id="ask">${['What should I change?','What are the risks?','How does my plan compare?'].map((q,i)=>`<button data-q="${i}">${q}</button>`).join('')}</div><p id="ans" role="status"></p><button class="p" id="move" hidden>Try this transfer</button></section><section><h2>Smart alerts</h2><div id="alerts"></div></section><section><h2>Saved what-if scenarios</h2><div class="row"><button class="p" id="save">Save current plan</button><button id="csv">Download CSV</button></div><div id="saved" style="overflow-x:auto"></div></section></div>`);
+let q=0,best=null,list=[];try{list=JSON.parse(localStorage.getItem('eduzen-plans'))||[]}catch(e){}
+const store=()=>{try{localStorage.setItem('eduzen-plans',JSON.stringify(list))}catch(e){}};
+const R=p=>reach((d,i)=>p[i]*D[d][1]/50,D.map((_,d)=>d));
+function transfer(){const now=R(plan);let b=null;N.forEach((_,i)=>N.forEach((_,j)=>{if(i==j||plan[i]-STEP_<floor[i])return;const p=[...plan];p[i]-=STEP_;p[j]+=STEP_;const g=R(p)-now;if(g>=1&&(!b||g>b.g))b={i,j,g,p}}));return b}
+function alerts(){const a=[],t=sum(plan);if(t>cap)a.push(['#ffe3e8','Over budget',`Cut ${money(t-cap)} before applying.`]);
+N.forEach((n,i)=>{if(plan[i]<floor[i])a.push(['#ffe3e8','Below protected minimum',`${n} needs ${money(floor[i]-plan[i])} more.`])});
+if(cap-t>=STEP_)a.push(['#fff3d6','Idle funds',`${money(cap-t)} is unallocated.`]);
+const risk=D.flatMap((d,k)=>N.filter((_,i)=>data[2][k][i].spent*1.5>ok[i]*d[1]/50).map(n=>d[0]+' '+n));
+if(risk.length)a.push(['#fff3d6','Projected overspend',risk.join(', ')]);
+const use=D.map((d,k)=>div(sum(data[2][k].map(c=>c.spent)),sum(data[2][k].map(c=>c.alloc)))),low=use.indexOf(Math.min(...use));
+a.push(['#e6f0ff','Slowest spender',`${D[low][0]} has used ${(100*use[low]).toFixed(0)}% of its budget.`]);return a}
+function tools(){const t=sum(plan),base=R(BASE),now=R(plan);best=transfer();let s;
+if(q==0)s=t>cap?`Your plan is ${money(t-cap)} over the cap. Press <b>Optimize</b> or lower a slider first.`:best?`Move ${money(STEP_)} from <b>${N[best.i]}</b> to <b>${N[best.j]}</b>. The model estimates about ${Math.round(best.g)} more students.`:'No ₹1 lakh transfer improves estimated reach within the protected minimums.';
+else if(q==1)s=alerts().map(x=>`<b>${x[1]}:</b> ${x[2]}`).join('<br>');
+else s=`Estimated reach is ${now} against ${base} at baseline (${now>=base?'+':''}${now-base}). Planned total is ${money(t)}, baseline ${money(sum(BASE))}.`;
+$('ans').innerHTML=s;$('move').hidden=!(q==0&&best&&t<=cap);
+$('alerts').innerHTML=alerts().map(x=>`<p style="background:${x[0]};border-radius:12px;padding:8px 12px"><b>${x[1]}</b><br>${x[2]}</p>`).join('');
+$('saved').innerHTML=list.length?'<table><tr><th>Scenario</th><th>Total</th><th>Est. reach</th><th></th></tr>'+list.map((p,k)=>`<tr><td>Plan ${k+1}</td><td>${L(sum(p))}</td><td>${R(p)}</td><td><button data-load="${k}">Load</button> <button data-del="${k}" aria-label="Delete plan ${k+1}">✕</button></td></tr>`).join('')+'</table>':'<p><small>Save a plan, move the sliders, then save another to compare.</small></p>'}
+const use=p=>{plan=[...p];note='';draw()};
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.q){q=+d.q;tools()}else if(b.id=='move'&&best)use(best.p);else if(b.id=='save'){list=[...list,[...plan]].slice(-4);store();tools()}
+else if(d.load)use(list[d.load]);else if(d.del){list.splice(+d.del,1);store();tools()}
+else if(b.id=='csv'){const rows=[['Initiative','Baseline (INR)','Proposed (INR)','Change (INR)'],...N.map((n,i)=>[n,BASE[i],plan[i],plan[i]-BASE[i]])],l=document.createElement('a');l.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));l.download='eduzen-scenario.csv';l.click()}};
+const prev=draw;draw=()=>{prev();tools()};yr.onchange=dp.onchange=draw;draw()}
+</script>
+<style>header{background:#fff!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:20px!important}header::after{display:none}
+section,.k,nav,.card,#bar{border-radius:10px!important;box-shadow:0 1px 3px #1e2a4712!important;background:#fff!important}.k:hover,.card:hover{transform:none}
+.card{background:#fff!important;border:1px solid var(--line)!important;border-top:3px solid #1e2a47!important}button,select,input{border-radius:6px!important;border-color:#cbd0da}
+nav a:hover,nav a:focus-visible{background:#eef0f4}
+.viz{animation:none}.viz svg{max-height:420px}#alerts p{border-radius:6px!important}.k b small{display:block;font-size:13px}pre{background:#f5f6f8;padding:12px;border-radius:6px;overflow-x:auto;font-size:12px}</style>
+<script src="types.js"></script><script>
+{document.getElementById('risks').insertAdjacentHTML('beforebegin','<section id="py"><h2>Python and SQL analysis <small>(applied budget vs actual spend, FY 2026-27)</small></h2><button class="p" id="run">Run analysis</button><p id="pyst" role="status"></p><div id="pyout" style="overflow-x:auto"></div></section>');
+let engine;const load=()=>engine||=(async()=>{const base='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
+await new Promise((ok_,no)=>{const s=document.createElement('script');s.src=base+'pyodide.js';s.onload=ok_;s.onerror=no;document.head.append(s)});
+const py=await loadPyodide({indexURL:base});await py.loadPackage('sqlite3');const r=await fetch('analysis.py');if(!r.ok)throw Error('analysis.py not found');py.runPython(await r.text());return py})().catch(e=>{engine=null;throw e});
+run.onclick=async()=>{run.disabled=true;pyst.textContent='Loading Python. The first run can take a while.';
+try{const py=await load(),months=data[2][0][0].month.length;
+const rows=validateRows(D.flatMap((d,k)=>N.map((n,i)=>({department:d[0],initiative:n,allocated:ok[i]*d[1]/50,spent:data[2][k][i].spent}))));
+const fn=py.globals.get('analyse'),res=JSON.parse(fn(JSON.stringify(rows),months));fn.destroy();
+pyout.innerHTML='<table><tr><th>Department</th><th>Allocated</th><th>Spent</th><th>Used</th><th>Projected year</th></tr>'+res.rows.map(x=>`<tr><td>${x.department}</td><td>${money(x.allocated)}</td><td>${money(x.spent)}</td><td>${x.used}%</td><td>${money(x.projected)}</td></tr>`).join('')+`</table><details><summary>SQL query used</summary><pre>${res.query}</pre></details>`;
+pyst.textContent='Analysis complete. Run again after applying a new plan.'}catch(e){pyst.textContent='Could not run the analysis. Check your connection and try again.';console.error(e)}
+run.disabled=false}}
 </script>
 </body></html>
